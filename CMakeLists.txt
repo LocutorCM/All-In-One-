@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(ChannelStripPro VERSION 1.0.0 LANGUAGES CXX)
+project(AllInOne VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,9 +22,9 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(JUCE)
 
-juce_add_plugin(ChannelStripPro
+juce_add_plugin(AllInOne
     COMPANY_NAME "EC Audio"
-    BUNDLE_ID "com.ecaudio.channelstrippro"
+    BUNDLE_ID "com.ecaudio.allinone"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
@@ -32,23 +32,23 @@ juce_add_plugin(ChannelStripPro
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE ECAu
-    PLUGIN_CODE Csp1
+    PLUGIN_CODE AIO1
     FORMATS ${CHANNELSTRIP_FORMATS}
-    PRODUCT_NAME "ChannelStripPro"
+    PRODUCT_NAME "All In One"
 )
 
-target_sources(ChannelStripPro PRIVATE
+target_sources(AllInOne PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
 )
 
-target_compile_definitions(ChannelStripPro PUBLIC
+target_compile_definitions(AllInOne PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
-target_link_libraries(ChannelStripPro PRIVATE
+target_link_libraries(AllInOne PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp
     PUBLIC
