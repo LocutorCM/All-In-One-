@@ -98,7 +98,7 @@ void ChannelStripAudioProcessorEditor::paint(juce::Graphics& g)
     g.fillAll(background);
     g.setColour(juce::Colours::white);
     g.setFont(juce::FontOptions(22.0f, juce::Font::bold));
-    g.drawText("CHANNEL STRIP PRO", 22, 12, 340, 30, juce::Justification::left);
+    g.drawText("ALL IN ONE", 22, 12, 340, 30, juce::Justification::left);
     g.setColour(muted);
     g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
     g.drawText("8-BAND EQ  /  DE-ESSER  /  COMPRESSOR  /  HARMONIC SATURATION  /  AIR", 24, 42, 700, 18, juce::Justification::left);
