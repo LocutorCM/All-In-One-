@@ -7,6 +7,8 @@ ChannelStripAudioProcessor::ChannelStripAudioProcessor()
         .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "Parameters", createParameterLayout())
 {
+    for (auto& level : analyserSpectrum)
+        level.store(-100.0f, std::memory_order_relaxed);
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout ChannelStripAudioProcessor::createParameterLayout()
@@ -80,6 +82,46 @@ void ChannelStripAudioProcessor::prepareToPlay(double sampleRate, int samplesPer
     juce::dsp::ProcessSpec spec { sampleRate, static_cast<juce::uint32>(samplesPerBlock),
                                   static_cast<juce::uint32>(getTotalNumOutputChannels()) };
     dsp.prepare(spec);
+    analyserWritePosition = 0;
+    analyserSamplesReady = 0;
+    analyserFftData.fill(0.0f);
+    for (auto& level : analyserSpectrum)
+        level.store(-100.0f, std::memory_order_relaxed);
+}
+
+void ChannelStripAudioProcessor::pushAnalyserSample(float sample) noexcept
+{
+    constexpr int fftSize = 2048;
+    analyserFftData[(size_t) analyserWritePosition] = sample;
+    ++analyserWritePosition;
+    if (analyserWritePosition >= fftSize)
+    {
+        analyserWritePosition = 0;
+        analyserSamplesReady = fftSize;
+    }
+    else if (analyserSamplesReady < fftSize)
+    {
+        ++analyserSamplesReady;
+    }
+
+    if (analyserSamplesReady == fftSize && analyserWritePosition == 0)
+        updateAnalyserFrame();
+}
+
+void ChannelStripAudioProcessor::updateAnalyserFrame() noexcept
+{
+    constexpr int fftSize = 2048;
+    analyserWindow.multiplyWithWindowingTable(analyserFftData.data(), fftSize);
+    analyserFFT.performFrequencyOnlyForwardTransform(analyserFftData.data());
+
+    for (int bin = 0; bin < analyserBins; ++bin)
+    {
+        const float magnitude = (analyserFftData[(size_t) bin] * 2.0f) / static_cast<float>(fftSize);
+        const float db = juce::Decibels::gainToDecibels(magnitude, -100.0f);
+        const float previous = analyserSpectrum[(size_t) bin].load(std::memory_order_relaxed);
+        const float smoothing = db > previous ? 0.62f : 0.18f;
+        analyserSpectrum[(size_t) bin].store(previous + (db - previous) * smoothing, std::memory_order_relaxed);
+    }
 }
 
 bool ChannelStripAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -92,6 +134,15 @@ void ChannelStripAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, 
 {
     juce::ScopedNoDenormals noDenormals;
     dsp.process(buffer, getCurrentParameters());
+
+    const int channels = buffer.getNumChannels();
+    const int samples = buffer.getNumSamples();
+    for (int i = 0; i < samples; ++i)
+    {
+        const float left = buffer.getSample(0, i);
+        const float right = channels > 1 ? buffer.getSample(1, i) : left;
+        pushAnalyserSample((left + right) * 0.5f);
+    }
 }
 
 juce::AudioProcessorEditor* ChannelStripAudioProcessor::createEditor()
