@@ -11,19 +11,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            formats: VST3
-            artifact: All-In-One-windows
           - os: macos-15-intel
             formats: 'VST3;AU'
-            artifact: All-In-One-macos-intel
+            artifact: All-In-One-macos-monterey-intel
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Configure CMake
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCHANNELSTRIP_FORMATS="${{ matrix.formats }}"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCHANNELSTRIP_FORMATS="${{ matrix.formats }}" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_OSX_ARCHITECTURES=x86_64
 
       - name: Build Plugin
         run: cmake --build build --config Release --parallel
