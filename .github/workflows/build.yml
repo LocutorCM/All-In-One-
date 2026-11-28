@@ -40,8 +40,23 @@ jobs:
           AU_INSTALL_DIR="$HOME/Library/Audio/Plug-Ins/Components"
           mkdir -p "$AU_INSTALL_DIR"
           ditto "$AU_BUNDLE" "$AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
-          test -d "$AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
-          echo "Installed AU bundle at: $AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
+          INSTALLED_AU="$AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
+          test -d "$INSTALLED_AU"
+          echo "Installed AU bundle at: $INSTALLED_AU"
+          echo "=== Audio Unit Info.plist ==="
+          plutil -p "$INSTALLED_AU/Contents/Info.plist"
+          echo "=== AU binary architecture ==="
+          find "$INSTALLED_AU/Contents/MacOS" -type f -maxdepth 1 -exec file {} \;
+
+      - name: Refresh Audio Unit registration
+        if: runner.os == 'macOS' && contains(matrix.formats, 'AU')
+        shell: bash
+        run: |
+          set -euo pipefail
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 3
+          echo "=== Registered matching Audio Units ==="
+          auval -a | grep -E 'AIO1|ECAu' || true
 
       - name: Validate Audio Unit
         if: runner.os == 'macOS' && contains(matrix.formats, 'AU')
