@@ -13,10 +13,10 @@ jobs:
         include:
           - os: windows-latest
             formats: VST3
-            artifact: ChannelStripPro-windows
-          - os: macos-14
+            artifact: All-In-One-windows
+          - os: macos-15-intel
             formats: 'VST3;AU'
-            artifact: ChannelStripPro-macos-intel
+            artifact: All-In-One-macos-intel
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
@@ -32,5 +32,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: build/ChannelStripPro_artefacts/Release/
+          path: build/AllInOne_artefacts/Release/
           if-no-files-found: error
