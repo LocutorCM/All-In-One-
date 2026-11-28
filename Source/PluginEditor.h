@@ -3,10 +3,18 @@
 #include "PluginProcessor.h"
 #include <array>
 
+class AllInOneLookAndFeel final : public juce::LookAndFeel_V4
+{
+public:
+    void drawRotarySlider(juce::Graphics&, int x, int y, int width, int height,
+                          float sliderPosProportional, float rotaryStartAngle,
+                          float rotaryEndAngle, juce::Slider&) override;
+};
+
 class EqCurveDisplay : public juce::Component, private juce::Timer
 {
 public:
-    explicit EqCurveDisplay(ChannelStripAudioProcessor& p) : processor(p) { startTimerHz(20); }
+    explicit EqCurveDisplay(ChannelStripAudioProcessor& p) : processor(p) { startTimerHz(30); }
     void paint(juce::Graphics& g) override;
 private:
     void timerCallback() override { repaint(); }
@@ -24,7 +32,9 @@ public:
 private:
     void timerCallback() override { repaint(); }
     void setupKnob(juce::Slider&, const juce::String& suffix);
+    void drawSection(juce::Graphics&, juce::Rectangle<int>, const juce::String&);
     ChannelStripAudioProcessor& audioProcessor;
+    AllInOneLookAndFeel customLookAndFeel;
     EqCurveDisplay eqDisplay;
     std::array<juce::Slider, 8> eqFreqSliders, eqGainSliders;
     std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 8> eqFreqAtt, eqGainAtt;
