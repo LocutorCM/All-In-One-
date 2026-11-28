@@ -15,7 +15,7 @@ jobs:
             formats: VST3
             artifact: ChannelStripPro-windows
           - os: macos-14
-            formats: VST3 AU
+            formats: 'VST3;AU'
             artifact: ChannelStripPro-macos-intel
     runs-on: ${{ matrix.os }}
     steps:
