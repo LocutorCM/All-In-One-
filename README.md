@@ -1,6 +1,6 @@
-# ChannelStripPro — EC Audio
+# All In One — EC Audio
 
-ChannelStripPro is a JUCE 8 channel-strip plug-in built as VST3 and Audio Unit (AU) on macOS.
+**All In One** is a JUCE 8 audio channel-strip plug-in by **EC Audio**, built as VST3 and Audio Unit (AU) on macOS.
 
 ## Modules
 - 8-band equalizer: high-pass, six parametric peak bands and low-pass
@@ -26,14 +26,14 @@ On macOS, the default formats are VST3 and AU. On Windows, the default format is
 
 Every push to `main` or `master` builds:
 - Windows: VST3
-- macOS 14 Intel: VST3 and AU
+- macOS 15 Intel: VST3 and AU
 
 Download the compiled plug-ins from the **Build VST3 & AU** workflow run's Artifacts section.
 
 ## Install locations
 
-- macOS VST3: `/Library/Audio/Plug-Ins/VST3/ChannelStripPro.vst3`
-- macOS AU: `/Library/Audio/Plug-Ins/Components/ChannelStripPro.component`
+- macOS VST3: `/Library/Audio/Plug-Ins/VST3/All In One.vst3`
+- macOS AU: `/Library/Audio/Plug-Ins/Components/All In One.component`
 - Windows VST3: install the generated `.vst3` bundle in the host's VST3 plug-in directory.
 
 The plug-in is currently unsigned; macOS may require the user to approve or remove quarantine from locally built binaries.
