@@ -28,6 +28,10 @@ jobs:
       - name: Build Plugin
         run: cmake --build build --config Release --parallel
 
+      - name: Validate Audio Unit
+        if: runner.os == 'macOS' && contains(matrix.formats, 'AU')
+        run: auval -v aufx AIO1 ECAu
+
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
