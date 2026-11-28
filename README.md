@@ -1,6 +1,6 @@
 # All In One — EC Audio
 
-**All In One** is a JUCE 8 audio channel-strip plug-in by **EC Audio**, built as VST3 and Audio Unit (AU) on macOS.
+**All In One** is a JUCE 8 audio channel-strip plug-in by **EC Audio**, built as VST3 and Audio Unit (AU) for Intel Macs running macOS Monterey (12.0) or later.
 
 ## Modules
 - 8-band equalizer: high-pass, six parametric peak bands and low-pass
@@ -13,20 +13,19 @@
 
 ## Build locally
 
-Requirements: CMake 3.22+, a C++17 compiler, and the platform toolchain required by JUCE.
+Requirements: CMake 3.22+, a C++17 compiler, and Xcode command-line tools. The macOS build targets Intel x86_64 and macOS 12.0 (Monterey) or later.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel
 ```
 
-On macOS, the default formats are VST3 and AU. On Windows, the default format is VST3.
+On macOS, the default formats are VST3 and AU. The macOS binaries are Intel x86_64 only and have a minimum deployment target of macOS 12.0 (Monterey).
 
 ## GitHub Actions
 
-Every push to `main` or `master` builds:
-- Windows: VST3
-- macOS 15 Intel: VST3 and AU
+Every push to `main` or `master` builds for Intel Macs (x86_64), targeting macOS Monterey 12.0 and later:
+- macOS: VST3 and AU
 
 Download the compiled plug-ins from the **Build VST3 & AU** workflow run's Artifacts section.
 
