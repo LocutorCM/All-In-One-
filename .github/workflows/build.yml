@@ -25,9 +25,30 @@ jobs:
       - name: Build Plugin
         run: cmake --build build --config Release --parallel
 
+      - name: Install Audio Unit for validation
+        if: runner.os == 'macOS' && contains(matrix.formats, 'AU')
+        shell: bash
+        run: |
+          set -euo pipefail
+          AU_BUNDLE="$(find "$GITHUB_WORKSPACE/build" -type d -name '*.component' -print -quit)"
+          if [[ -z "$AU_BUNDLE" ]]; then
+            echo "::error::JUCE did not generate an AU .component bundle."
+            find "$GITHUB_WORKSPACE/build" -maxdepth 7 -print
+            exit 1
+          fi
+          echo "Found AU bundle: $AU_BUNDLE"
+          AU_INSTALL_DIR="$HOME/Library/Audio/Plug-Ins/Components"
+          mkdir -p "$AU_INSTALL_DIR"
+          ditto "$AU_BUNDLE" "$AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
+          test -d "$AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
+          echo "Installed AU bundle at: $AU_INSTALL_DIR/$(basename "$AU_BUNDLE")"
+
       - name: Validate Audio Unit
         if: runner.os == 'macOS' && contains(matrix.formats, 'AU')
-        run: auval -v aufx AIO1 ECAu
+        shell: bash
+        run: |
+          set -euo pipefail
+          auval -v aufx AIO1 ECAu
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
