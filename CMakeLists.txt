@@ -1,4 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
+
+# macOS support: Monterey (12.0) and later, Intel x86_64 only.
+if(APPLE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version" FORCE)
+    set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "Target architecture" FORCE)
+endif()
+
 project(AllInOne VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
